@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio di Alessia Cancemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: hero con sensore a eventi, poi tre casi studio testo + pannello dati, competenze che filtrano i progetti */
+:root{--bg:#f6f5f8;--surface:#ffffff;--ink:#1e1a28;--muted:#5b5668;--line:#dcd9e3;--c1:#932036;--c2:#2f6fbf;--c3:#a87a08;--accent:#6b1424;--on-accent:#ffffff;--link:#7d1a2d;--head:#6b1424;--sensor:#1c1430;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17131a;--surface:#201b22;--ink:#eeeaf1;--muted:#b0a8b8;--line:#3a323f;--c1:#b83a4e;--c2:#4a8ad8;--c3:#ac8214;--accent:#8e2438;--on-accent:#ffffff;--link:#eeeaf1;--head:#eeeaf1;--sensor:#100b1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17131a;--surface:#201b22;--ink:#eeeaf1;--muted:#b0a8b8;--line:#3a323f;--c1:#b83a4e;--c2:#4a8ad8;--c3:#ac8214;--accent:#8e2438;--on-accent:#ffffff;--link:#eeeaf1;--head:#eeeaf1;--sensor:#100b1c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:20px;padding-right:20px}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+h2,nav strong{color:var(--head)}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.3rem,5vw,3.4rem);letter-spacing:-.025em}
+h2{font-size:clamp(1.7rem,3.5vw,2.3rem);letter-spacing:-.015em}
+h3{font-size:1.15rem}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:18px;padding-bottom:18px;font-size:.95rem}
+nav div{display:flex;flex-wrap:wrap;gap:20px}
+nav a{text-decoration:none;color:var(--ink)}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding-top:32px;padding-bottom:56px}
+.hero>*,.case>*{min-width:0}
+.lead{font-size:1.15rem;margin-top:18px;max-width:34em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button,.btn{font:600 .9rem var(--body);cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:6px;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ink)}
+.btn.primary,button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.sensor{background:var(--sensor);border-radius:10px;padding:12px;color:#ded8ea}
+canvas{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+.readout{display:flex;flex-wrap:wrap;gap:4px 18px;font:.78rem var(--mono);padding-top:10px}
+.sensor p{font-size:.82rem;margin-top:6px;color:#b5acc8}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+section{padding-top:56px}
+.case{display:grid;grid-template-columns:1fr 1.1fr;gap:36px;border-top:2px solid var(--accent);padding:28px 0 56px;transition:opacity .2s}
+.case.dim{opacity:.35}
+.meta{font:.8rem var(--mono);color:var(--muted);margin:8px 0 16px}
+.case p{margin-bottom:12px;max-width:60ch}
+.case h4{font-size:.95rem;margin:18px 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin-top:16px}
+.tags li{font:.75rem var(--mono);border:1px solid var(--line);border-radius:4px;padding:3px 8px}
+.tags li.hit{background:var(--accent);color:var(--on-accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;align-self:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.seg button{font-size:.8rem;padding:6px 10px}
+.row{display:grid;grid-template-columns:112px 1fr 70px;gap:10px;align-items:center;margin:10px 0;font-size:.85rem}
+.track{height:16px;border-left:1px solid var(--muted)}
+.bar{height:100%;border-radius:0 4px 4px 0;transition:width .35s}
+.row b{font:600 .85rem var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.85rem;color:var(--muted);margin-top:10px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:.78rem var(--mono);margin:12px 0}
+.flow span{border:1.5px solid var(--line);border-radius:6px;padding:6px 9px}
+.flow span.on{border-color:var(--c1);box-shadow:inset 0 -3px 0 var(--c1)}
+.flow span.off{opacity:.45;border-style:dashed}
+.sub{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.skills{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:20px}
+.cols ul{list-style:none;padding:0}.cols li{border-top:1px solid var(--line);padding:10px 0}
+.cols small{display:block;color:var(--muted)}
+footer{margin-top:64px;border-top:2px solid var(--accent);padding:32px 0 48px}
+.email{font:600 clamp(.95rem,3.5vw,1.4rem) var(--mono);overflow-wrap:anywhere;margin:12px 0}
+@media (max-width:820px){.hero,.case,.cols{grid-template-columns:1fr}.row{grid-template-columns:92px 1fr 62px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="wrap"><strong>Alessia Cancemi</strong><div><a href="#progetti">Progetti</a><a href="#competenze">Competenze</a><a href="#percorso">Percorso</a><a href="#contatti">Contatti</a></div></nav>
+<main class="wrap">
+<header class="hero">
+  <div>
+    <h1>Ciao, sono Alessia. Il mio campo è la computer vision.</h1>
+    <p class="lead">Studio Ingegneria Informatica (Laurea Magistrale) al Politecnico di Torino. Nei miei progetti uso Python e PyTorch per lavorare su computer vision e modelli generativi, spesso con pochi esempi o con hardware molto limitato. <strong>Sto cercando un tirocinio</strong>.</p>
+    <div class="actions"><a class="btn primary" href="#progetti">Guarda i miei progetti</a><a class="btn" href="#contatti">Contattami</a></div>
+  </div>
+  <div class="sensor">
+    <canvas id="dvs" width="128" height="128" role="img" aria-label="Simulazione di un sensore a eventi: muovendo il puntatore si accendono pixel"></canvas>
+    <div class="readout"><span><i class="dot" style="background:#b83a4e"></i>ON</span><span><i class="dot" style="background:#6aa6ee"></i>OFF</span><span id="ev">0 eventi</span><span id="ms">0 ms</span><span id="sl">0 slice chiuse</span></div>
+    <p>Prova a muovere il cursore o il dito: una event camera registra solo i pixel in cui cambia la luminosità. Nel nostro progetto sui gesti, ogni campione si chiudeva a 100.000 eventi o dopo 0,5 s. Qui vedi una simulazione, con la soglia ridotta a 3.000 eventi.</p>
+  </div>
+</header>
+
+<section id="progetti">
+<h2>I miei progetti universitari</h2>
+<p class="note" id="filterNote" style="margin-bottom:20px">Tre progetti che ho svolto in team al Politecnico di Torino. Nei grafici trovi i risultati dei nostri report.</p>
+
+<article class="case" id="p-diff" data-skills="Python,PyTorch,HuggingFace Diffusers,LoRA (PEFT),CUDA">
+  <div>
+    <h3>Few-shot personalization di un modello di diffusione per sintetizzare difetti industriali</h3>
+    <div class="meta">Politecnico di Torino · team di 2 · dataset MVTec AD</div>
+    <p>In fabbrica i pezzi difettosi sono rari, quindi mancano esempi per addestrare i sistemi di controllo qualità. Ci siamo chiesti se Stable Diffusion 1.5 potesse generarne di nuovi partendo da pochi esempi.</p>
+    <h4>Metodo</h4>
+    <p>Abbiamo addestrato separatamente due adapter LoRA: uno impara il prodotto da 25 immagini integre (DreamBooth), l'altro un tipo di difetto da 15 immagini. Li abbiamo confrontati con un adapter unico che impara entrambi, su bottiglie, dadi metallici e pelle.</p>
+    <h4>Cosa abbiamo trovato</h4>
+    <p>Sommare i due adapter crea interferenza: non abbiamo trovato pesi o prompt che dessero in modo affidabile prodotto fedele e difetto visibile insieme. L'adapter unico ha funzionato meglio per la maggior parte dei difetti.</p>
+    <h4>Limiti</h4>
+    <p>La forma esagonale dei dadi e i difetti di colore sulla pelle restano difficili. I set di valutazione sono piccoli, perciò le conclusioni si basano soprattutto sull'ispezione visiva.</p>
+    <ul class="tags"></ul>
+  </div>
+  <div class="panel">
+    <h3>Esplora le configurazioni</h3>
+    <div class="seg" id="cfgBtns"></div>
+    <div class="flow"><span>SD 1.5 congelato</span>+<span id="nV">LoRA prodotto</span><span id="nD">LoRA difetto</span><span id="nS">LoRA unico</span>→<span>immagine</span></div>
+    <p class="note" id="cfgText" aria-live="polite"></p>
+    <div class="sub">
+      <h3>Confronto diretto: dado metallico, difetto “flip”</h3>
+      <div class="seg" id="mDiff"></div>
+      <div id="cDiff"></div>
+      <p class="note" id="nDiff"></p>
+      <p class="note">È l'unico difetto riportato con entrambe le configurazioni. Ogni condizione usa 8 immagini generate.</p>
+    </div>
+  </div>
+</article>
+
+<article class="case" id="p-logo" data-skills="Python,PyTorch,ResNet-50,Transfer learning,Metric learning">
+  <div>
+    <h3>Few-shot logo recognition: riconoscere marchi mai visti in addestramento</h3>
+    <div class="meta">Politecnico di Torino · team di 3 · dataset LogoDet-3K</div>
+    <p>Nascono continuamente nuovi marchi, mentre un classificatore tradizionale riconosce solo le classi su cui è stato addestrato. Volevamo superare questo limite.</p>
+    <h4>Metodo</h4>
+    <p>Con una ResNet-50 proiettiamo ogni logo in uno spazio metrico, dove immagini dello stesso marchio devono stare vicine. Abbiamo confrontato Triplet Loss e Contrastive Loss, con sblocco progressivo del backbone. Abbiamo riservato al test il 10% dei marchi, e le immagini non sono ritagliate sul logo.</p>
+    <h4>Risultato</h4>
+    <p>Con la Contrastive Loss coseno siamo passati da una mAP di 0,418 (baseline) a 0,455 sui marchi di test.</p>
+    <h4>Limiti e prossimi passi</h4>
+    <p>Precision e F1 restano basse (circa 0,28): il compito è tutt'altro che risolto. Come passi successivi abbiamo proposto hard negative mining, un rilevatore per isolare il logo e backbone Transformer.</p>
+    <ul class="tags"></ul>
+  </div>
+  <div class="panel">
+    <h3>Risultati sul test, per metrica</h3>
+    <div class="seg" id="mLogo"></div>
+    <div id="cLogo"></div>
+    <p class="note" id="nLogo" aria-live="polite"></p>
+    <p class="note">Scala da 0 a 1. Valori più alti sono migliori.</p>
+  </div>
+</article>
+
+<article class="case" id="p-snn" data-skills="Python,PyTorch,Sinabs,LMDB,Spiking neural networks,Hardware neuromorfico">
+  <div>
+    <h3>Riconoscimento di gesti con spiking neural network su hardware neuromorfico</h3>
+    <div class="meta">Politecnico di Torino · team di 4 · RoShamBo17 · SynSense Speck2f</div>
+    <p>L'obiettivo era riconoscere sasso, carta, forbici e sfondo dagli eventi di un sensore dinamico, rispettando i vincoli di memoria, topologia e precisione di un chip reale.</p>
+    <h4>Metodo</h4>
+    <p>Abbiamo costruito una rete a impulsi con due stadi convoluzionali e 67.616 parametri, addestrata con surrogate gradient e poi adattata al chip con quantization-aware training. Per train, validation e test abbiamo usato registrazioni diverse.</p>
+    <h4>Risultato</h4>
+    <p>Abbiamo ottenuto l'83,29% di accuratezza in simulazione e <strong>83,20% sulla scheda fisica</strong>, su 2.304 campioni bilanciati.</p>
+    <h4>Limiti</h4>
+    <p>“Sasso” è la classe più difficile. La valutazione completa richiede circa 1,8 s per campione, dominati dal lato host (trasferimento e costruzione degli eventi); l'attività sul chip dura circa 75 ms.</p>
+    <ul class="tags"></ul>
+  </div>
+  <div class="panel">
+    <h3>Dal modello software al chip</h3>
+    <div class="seg" id="mSnn"></div>
+    <div id="cSnn"></div>
+    <p class="note" id="nSnn" aria-live="polite"></p>
+    <div class="sub">
+      <h3>Potenza dinamica della scheda</h3>
+      <div class="seg" id="mPow"></div>
+      <div id="cPow"></div>
+      <p class="note" id="nPow" aria-live="polite"></p>
+    </div>
+  </div>
+</article>
+</section>
+
+<section id="competenze">
+  <h2>Le mie competenze</h2>
+  <p class="note">Seleziona una tecnologia per vedere in quali progetti l'ho usata.</p>
+  <div class="skills" id="skills"></div>
+</section>
+
+<section id="percorso">
+  <h2>Il mio percorso</h2>
+  <div class="cols">
+    <div><h3>Formazione</h3><ul>
+      <li>Laurea Magistrale in Ingegneria Informatica<small>Politecnico di Torino · in corso</small></li>
+      <li>Laurea Triennale<small>Università degli Studi di Palermo · 2024</small></li>
+      <li>Diploma<small>I.I.S. “Rosina Salvo”, Trapani · 2020</small></li></ul></div>
+    <div><h3>Lingue</h3><ul><li>Italiano<small>Madrelingua</small></li><li>Francese<small>Fluente</small></li><li>Inglese<small>Livello scolastico</small></li><li>Spagnolo<small>Livello scolastico</small></li></ul></div>
+    <div><h3>Interessi</h3><ul><li>Arte digitale</li><li>Fotografia</li></ul></div>
+  </div>
+</section>
+
+<footer id="contatti">
+  <h2>Cerco un tirocinio: parliamone</h2>
+  <p class="email" id="mail">cancemialessia12@icloud.com</p>
+  <div class="actions"><button id="copy">Copia l'email</button><a class="btn" href="mailto:cancemialessia12@icloud.com">Scrivimi</a></div>
+  <p class="note" id="copyMsg" aria-live="polite">Torino</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const it=(v,d)=>v.toFixed(d).replace('.',',');
+function seg(id,labels,fn,start=0){const box=$(id);labels.forEach((l,i)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{[...box.children].forEach((c,j)=>c.setAttribute('aria-pressed',i===j));fn(i)};box.appendChild(b)});box.children[start].click()}
+function bars(id,rows,max){const el=$(id);if(el.children.length!==rows.length)el.innerHTML=rows.map(()=>'<div class="row"><span></span><div class="track"><div class="bar" style="width:0"></div></div><b></b></div>').join('');rows.forEach((r,i)=>{const n=el.children[i];n.title=r[0]+': '+r[2];n.children[0].textContent=r[0];const f=n.children[1].firstChild;f.style.width=(r[1]/max*100)+'%';f.style.background='var(--'+r[3]+')';n.children[2].textContent=r[2]})}
+
+const cfg=[
+ ['Zero-shot',[],'Stable Diffusion senza fine-tuning, usato come riferimento. Non riproduce la vista di ispezione di MVTec e genera oggetti generici su sfondi non pertinenti.'],
+ ['Solo difetto',['nD'],'Isola ciò che ha imparato l\'adapter del difetto. Le texture sono spesso convincenti, ma l\'identità del prodotto non è appresa.'],
+ ['Due stadi',['nV','nD'],'I due adapter vengono combinati in inferenza con una somma pesata. È modulare, ma più peso al prodotto attenua il difetto e più peso al difetto degrada il prodotto.'],
+ ['Adapter unico',['nS'],'Prodotto e difetto sono appresi insieme da immagini difettose reali. Elimina la composizione e dà risultati migliori per la maggior parte dei difetti.']];
+seg('cfgBtns',cfg.map(c=>c[0]),i=>{['nV','nD','nS'].forEach(n=>$(n).className=cfg[i][1].includes(n)?'on':'off');$('cfgText').textContent=cfg[i][2]},2);
+
+const dm=[['FID',259.92,197.65,2,'Più basso è meglio.'],['KID',.350,.182,3,'Più basso è meglio.'],['LPIPS',.208,.432,3,'Diversità tra le immagini generate: più alto significa più varietà.'],['DINO',.731,.757,3,'Somiglianza con il prodotto integro: più alto è meglio, ma non garantisce che il difetto sia visibile.']];
+seg('mDiff',dm.map(m=>m[0]),i=>{const[n,a,b,d,t]=dm[i];bars('cDiff',[['Due stadi',a,it(a,d),'c1'],['Adapter unico',b,it(b,d),'c2']],n==='FID'?300:n==='DINO'?1:.5);$('nDiff').textContent=t});
+
+const lm=[['mAP',.4176,.4460,.4550],['R@95P',.2610,.2840,.2999],['Recall',.4003,.4503,.4390],['Precision',.2473,.2660,.2787],['F1',.2432,.2679,.2769],['Accuracy',.8618,.8602,.8794]];
+seg('mLogo',lm.map(m=>m[0]),i=>{const[n,a,b,c]=lm[i];bars('cLogo',[['Baseline',a,it(a,3),'c1'],['Triplet',b,it(b,3),'c2'],['Contr. coseno',c,it(c,3),'c3']],1);const best=b>c?['Triplet',b]:['Contrastive coseno',c];$('nLogo').textContent='Migliore su '+n+': '+best[0]+', +'+it((best[1]-a)*100,1)+' punti percentuali rispetto alla baseline.'});
+
+const cls=['Totale','Carta','Forbici','Sasso','Sfondo'];
+const st=[['Float 32 bit',[80.64,76.0,87.3,77.8,81.4],'Modello in virgola mobile, simulato.'],['Quantizzato (sim.)',[83.29,87.2,87.2,75.7,83.2],'Pesi a 8 bit, stato a 16 bit. Il fine-tuning cambia anche epoche e obiettivo, quindi il miglioramento non è attribuibile alla sola quantizzazione.'],['Chip fisico',[83.20,87.2,87.0,75.7,83.0],'Solo 0,09 punti sotto la simulazione quantizzata.']];
+seg('mSnn',st.map(s=>s[0]),i=>bars('cSnn',st[i][1].map((v,j)=>[cls[j],v,it(v,j?1:2)+'%',j?'c1':'c2']),100)||($('nSnn').textContent=st[i][2]),2);
+
+const rails=['io','ram','logic','pixel digital','pixel analog'];
+const pw=[[[2.9,31.2,94.0,.4,.2],'Totale: 128,6 µW sopra un consumo a riposo di circa 1,04 mW, che non è incluso in questo valore.'],[[3.0,32.1,102.6,33.7,25.6],'Totale: 196,8 µW sopra il consumo a riposo (circa 1,04 mW). Con il sensore scoperto si aggiunge l\'attività ottica.']];
+seg('mPow',['Sensore coperto','Sensore scoperto'],i=>{bars('cPow',pw[i][0].map((v,j)=>[rails[j],v,it(v,1)+' µW','c1']),110);$('nPow').textContent=pw[i][1]});
+
+const all=[];document.querySelectorAll('.case').forEach(c=>{const s=c.dataset.skills.split(',');c.querySelector('.tags').innerHTML=s.map(x=>'<li>'+x+'</li>').join('');s.forEach(x=>all.includes(x)||all.push(x))});
+all.push('Scikit-Learn','Generative modeling');
+const extra={'Generative modeling':['p-diff']};
+let sel=null;
+all.forEach(name=>{const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel=sel===name?null:name;[...$('skills').children].forEach(c=>c.setAttribute('aria-pressed',c.textContent===sel));let hits=[];document.querySelectorAll('.case').forEach(c=>{const h=!sel||c.dataset.skills.split(',').includes(sel)||(extra[sel]||[]).includes(c.id);if(h&&sel)hits.push(c);c.classList.toggle("dim",!h);c.querySelectorAll('.tags li').forEach(l=>l.classList.toggle('hit',l.textContent===sel))});if(sel&&!hits.length)document.querySelectorAll('.case').forEach(c=>c.classList.remove('dim'));$('filterNote').textContent=!sel?'Tre progetti che ho svolto in team al Politecnico di Torino. Nei grafici trovi i risultati dei nostri report.':hits.length?sel+': evidenziati '+hits.length+' progetti su 3. Seleziona di nuovo la tecnologia per togliere il filtro.':sel+': competenza di livello intermedio, non collegata a uno di questi tre progetti.';if(sel&&hits.length)$('progetti').scrollIntoView()};$('skills').appendChild(b)});
+
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('mail').textContent);$('copyMsg').textContent='Email copiata.'}catch(e){$('copyMsg').textContent='Copia non riuscita: seleziona l\'indirizzo qui sopra.'}};
+
+/* sensore a eventi simulato */
+const cv=$('dvs'),x=cv.getContext('2d');
+let count=0,start=null,slices=0,last=null;
+x.fillStyle='#1c1430';x.fillRect(0,0,128,128);
+function px(a,b,on){x.fillStyle=on?'#b83a4e':'#6aa6ee';x.fillRect(a|0,b|0,1,1)}
+function blob(cx,cy,dx,dy,n){const L=Math.hypot(dx,dy)||1;for(let i=0;i<n;i++){const t=Math.random()*6.283,r=11+Math.random()*3,ox=Math.cos(t)*r,oy=Math.sin(t)*r;px(cx+ox,cy+oy,(ox*dx+oy*dy)/L>0)}}
+/* fotogramma iniziale: un cerchio in movimento */
+blob(52,70,1,-.4,260);blob(66,64,1,-.4,380);
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),p=[(e.clientX-r.left)/r.width*128,(e.clientY-r.top)/r.height*128];if(last){const dx=p[0]-last[0],dy=p[1]-last[1],n=Math.min(240,Math.round(Math.hypot(dx,dy)*18));if(n){if(start===null)start=performance.now();blob(p[0],p[1],dx,dy,n);count+=n}}last=p});
+cv.addEventListener('pointerleave',()=>last=null);
+setInterval(()=>{x.fillStyle='rgba(28,20,48,.2)';if(start===null)return;x.fillRect(0,0,128,128);const t=performance.now()-start;$('ev').textContent=count.toLocaleString('it-IT')+' eventi';$('ms').textContent=Math.min(500,Math.round(t))+' ms';if(count>=3000||t>=500){slices++;$('sl').textContent=slices+' slice chiuse';count=0;start=null}},50);
+</script>
+</body>
+</html>
